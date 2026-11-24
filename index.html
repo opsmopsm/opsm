@@ -3,81 +3,148 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OPSM ROULETTE｜おぽのAI創作</title>
-<meta name="description" content="OPSM（おぽ）のAI創作サイト。ルーレットを回して、AI音楽・AI画像・AI動画・AI漫画・AIゲーム・キャラクター・ストーリーへ。">
-<meta property="og:title" content="OPSM ROULETTE｜おぽのAI創作">
-<meta property="og:description" content="何が出るかは回してのお楽しみ。OPSMのAI創作ルーレット。">
+<title>OPSM PORTAL｜おぽのAI創作ポータル</title>
+<meta name="description" content="OPSM（おぽ）のAI創作ポータルサイト。AI音楽112曲・AI画像224点・AI動画・AIゲーム・29キャラクター・7つのストーリーをまるごと探索。">
+<meta property="og:title" content="OPSM PORTAL｜おぽのAI創作ポータル">
+<meta property="og:description" content="AIと遊び、AIで創る。音楽・画像・動画・ゲーム・キャラクター・ストーリーが集まるOPSMの創作ポータル。">
 <meta property="og:image" content="https://opsmopsm.github.io/opsm/img/ogp.webp">
 <link rel="icon" href="daijiten/g/8d80b48e47.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="roulette.css">
-<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="portal.css">
 </head>
-<body class="is-top">
+<body>
 
-<header class="top">
-  <div class="wrap hbar">
-    <a class="logo" href="#top" aria-label="OPSM トップへ"><span class="mk">OPS<i>M</i></span><span class="sub">ROULETTE</span></a>
-    <nav class="main" id="nav"></nav>
-    <button class="hbtn" id="hbtn" type="button" aria-label="メニューを開く"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
+<!-- ===== 1. PATAGONIA-STYLE TOP BLACK PROMO BAR ===== -->
+<div class="promo-bar">
+  <div class="wrap in">
+    <div class="promo-left">
+      <a href="#story">ストーリー</a>
+      <a href="#about">OPSMとは</a>
+      <a href="#about-history">沿革</a>
+      <a href="daijiten/">大辞典版</a>
+    </div>
+    <button type="button" class="promo-center" id="manifestoBtn" aria-expanded="false" aria-controls="manifestoDrawer">
+      <span>AIと遊び、AIで創る ― すべての作品は楽しむことから</span>
+      <span class="chev">▼</span>
+    </button>
+    <div class="promo-right">
+      <a href="https://suno.com/@opsm" target="_blank" rel="noopener">Suno ↗</a>
+      <a href="https://www.youtube.com/@OPSM_opsm" target="_blank" rel="noopener">YouTube ↗</a>
+      <a href="roulette.html">ルーレット版</a>
+    </div>
   </div>
-</header>
-<div class="drawer" id="drawer" role="dialog" aria-label="メニュー">
-  <button class="x" id="dclose" type="button">閉じる</button>
-  <div id="dlist"></div>
+  <div class="manifesto-drawer" id="manifestoDrawer">
+    <div class="wrap in">
+      <div>
+        <h2>「やってみたい！」が軸のAI創作基地</h2>
+        <p>OPSM（おぽ）は、SunoのAI音楽からイラスト・動画・ブラウザゲーム・オリジナル物語まで、純粋に楽しいから作る「一次的欲求」を大切に創作を続けています。曲からキャラクターが生まれ、物語へと広がる世界をどうぞご自由に探索してください。</p>
+      </div>
+      <div class="actions">
+        <a class="pill-btn white sm" href="#about">OPSMについて詳しく</a>
+        <a class="pill-btn outline-w sm" href="#music">全曲リストを聴く</a>
+        <a class="pill-btn outline-w sm" href="roulette.html">3Dルーレット版へ</a>
+      </div>
+    </div>
+  </div>
 </div>
 
-<!-- ===== トップ：3Dルーレット ===== -->
-<section class="stage" id="stage">
-  <canvas id="wheel" aria-label="OPSMルーレット。コーナーを押すとそのページへ移動します"></canvas>
-  <div class="ui">
-    <span class="en">OPSM — AI Creative Roulette</span>
-    <h1>何が出るかは、<br><em>回して</em>のお楽しみ。</h1>
-    <p>AIで曲を作り、絵を描き、動画を撮り、漫画とゲームも。<br>おぽの創作ぜんぶを、ルーレットにのせました。</p>
-    <button class="spin" id="spin" type="button">SPIN ▶</button>
-    <div class="quick" id="quick"></div>
-  </div>
-  <div class="result" id="result" role="dialog" aria-live="polite">
-    <button class="x" id="rx" type="button" aria-label="閉じる">×</button>
-    <span class="en">Winner</span>
-    <div class="rno num" id="rno"></div>
-    <b id="rt"></b>
-    <p id="rd"></p>
-    <div class="rb"><a class="btn gold" id="rgo" href="#">このテーブルへ →</a><button class="btn" id="ragain" type="button">もう一回</button></div>
-  </div>
-  <div class="scroll">SCROLL ↓</div>
-</section>
+<!-- ===== 2. HEADER: PATAGONIA WHITE + YAHOO! PORTAL SEARCH ===== -->
+<header class="site-header" id="siteHeader">
+  <div class="wrap header-top">
+    <a class="brand" href="#top" aria-label="OPSM PORTAL トップへ">
+      <span class="brand-mark">OPSM</span>
+      <span class="brand-sub">PORTAL</span>
+    </a>
 
+    <form class="search-form" id="globalSearchForm" role="search" aria-label="サイト内横断検索">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" id="globalSearchInput" placeholder="曲名・キャラ・ストーリー・ゲーム・用語を検索…" autocomplete="off">
+      <button type="submit" class="search-submit">検索</button>
+    </form>
+
+    <div class="header-actions">
+      <button type="button" class="icon-pill" id="shufflePlayBtn" title="おまかせ試聴">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        <span class="hide-sm">おまかせ試聴</span>
+      </button>
+      <a class="icon-pill hide-sm" href="#game">ゲーム</a>
+      <button type="button" class="menu-toggle" id="menuToggle" aria-label="メニューを開く">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="nav-row">
+    <nav class="wrap main-nav" id="mainNav" aria-label="メインナビゲーション"></nav>
+  </div>
+</header>
+
+<!-- Mobile Drawer -->
+<div class="drawer" id="drawer" role="dialog" aria-label="メニュー">
+  <div class="drawer-panel">
+    <div class="drawer-head">
+      <strong>OPSM PORTAL</strong>
+      <button type="button" class="pill-btn outline-b sm" id="drawerClose">閉じる</button>
+    </div>
+    <div class="drawer-list" id="drawerList"></div>
+  </div>
+</div>
+
+<!-- ===== MAIN VIEW ===== -->
 <main id="app"></main>
 
-<footer>
+<!-- ===== PATAGONIA BLACK VALUES BAND ===== -->
+<section class="values-band" aria-label="OPSMの創作アーカイブ">
+  <div class="wrap values-grid" id="valuesGrid"></div>
+</section>
+
+<!-- ===== PATAGONIA BLACK 3-COLUMN FOOTER ===== -->
+<footer class="site-footer">
   <div class="wrap">
-    <div class="big">OPS<i>M</i> ROULETTE</div>
-    <p>AIと遊び、AIで創り、世界を少しだけ面白くする。</p>
-    <div class="cols" id="fcols"></div>
-    <p class="small"><a href="daijiten/">OPSM大辞典</a>　<a href="old.html">旧サイト</a></p>
-    <small id="fbuilt"></small>
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">OPSM PORTAL</div>
+        <p class="footer-desc">AIと遊び、AIで創り、世界を少しだけ面白くする。音楽・画像・動画・ゲーム・キャラクター・物語がすべてつながるおぽの創作基地。</p>
+        <button type="button" class="pill-btn white sm" id="footerShuffleBtn">▶ ランダムで1曲試聴する</button>
+      </div>
+      <div class="footer-col">
+        <h3>外部プラットフォーム＆別バージョン</h3>
+        <div class="footer-pills" id="footerPills"></div>
+      </div>
+      <div class="footer-col">
+        <h3>コーナー一覧</h3>
+        <div class="footer-links" id="footerLinks"></div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span id="footerStats"></span>
+      <span>© OPSM（おぽ）</span>
+    </div>
   </div>
 </footer>
 
-<div class="player" id="player" aria-label="プレイヤー">
+<!-- ===== FIXED AUDIO PLAYER ===== -->
+<div class="player" id="player" aria-label="試聴プレイヤー">
   <div class="prog" id="pprog"><i></i></div>
   <div class="in">
     <img id="pimg" alt="">
-    <div class="ti"><b id="ptitle"></b><small id="psub">試聴 30秒</small></div>
-    <a class="suno" id="psuno" href="#" target="_blank" rel="noopener">Sunoでフル再生 ↗</a>
+    <div class="ti">
+      <b id="ptitle"></b>
+      <small id="psub">試聴 30秒</small>
+    </div>
+    <a class="pill-btn outline-w sm suno-btn" id="psuno" href="#" target="_blank" rel="noopener">Sunoでフル再生 ↗</a>
     <div class="ctl">
       <button type="button" id="pprev" aria-label="前の曲"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
       <button type="button" class="pp" id="ppp" aria-label="再生・一時停止"></button>
       <button type="button" id="pnext" aria-label="次の曲"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
-      <button type="button" id="pclose" aria-label="プレイヤーを閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button type="button" id="pclose" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
   </div>
   <audio id="audio" preload="none"></audio>
 </div>
 
+<!-- ===== LIGHTBOX & CHARACTER MODAL ===== -->
 <div class="lightbox" id="lb" role="dialog" aria-label="画像の拡大表示">
   <button class="close" type="button" id="lbx">閉じる</button>
   <button class="nav prev" type="button" id="lbp" aria-label="前の画像">‹</button>
@@ -85,30 +152,11 @@
   <div class="cap" id="lbc"></div>
   <button class="nav next" type="button" id="lbn" aria-label="次の画像">›</button>
 </div>
-<div class="modal" id="modal" role="dialog" aria-label="キャラクター詳細"><div class="box" id="mbox"></div></div>
+<div class="modal" id="modal" role="dialog" aria-label="キャラクター詳細">
+  <div class="box" id="mbox"></div>
+</div>
 
-<script>
-// ルーレットの10コーナー（この順番で盤に並びます）
-window.SECTIONS = [
-  { k: 'music',  t: 'AI音楽',     en: 'MUSIC',     d: '全曲リストとペルソナ' },
-  { k: 'image',  t: 'AI画像',     en: 'IMAGE',     d: 'ギャラリーと投稿作品' },
-  { k: 'video',  t: 'AI動画',     en: 'VIDEO',     d: 'MV・ショート・制作中' },
-  { k: 'manga',  t: 'AI漫画',     en: 'MANGA',     d: 'AIで描く漫画' },
-  { k: 'game',   t: 'AIゲーム',   en: 'GAME',      d: 'ブラウザで遊べる' },
-  { k: 'chara',  t: 'キャラクター', en: 'CHARACTER', d: 'なかまたちの図鑑' },
-  { k: 'story',  t: 'ストーリー', en: 'STORY',     d: '曲から生まれた物語' },
-  { k: 'about',  t: 'OPSMとは',   en: 'ABOUT',     d: '自己紹介と沿革' },
-  { k: 'links',  t: 'リンク',     en: 'LINKS',     d: 'Suno・YouTube・note' },
-  { k: 'topics', t: 'トピック',   en: 'TOPICS',    d: '最近のできごと' },
-];
-(function(){
-  var S = window.SECTIONS;
-  document.getElementById('nav').innerHTML = S.map(function(s){ return '<a href="#' + s.k + '">' + s.t + '</a>'; }).join('');
-  document.getElementById('dlist').innerHTML = '<a href="#top">トップ<small>ROULETTE</small></a>' + S.map(function(s){ return '<a href="#' + s.k + '">' + s.t + '<small>' + s.en + '</small></a>'; }).join('');
-})();
-</script>
 <script src="daijiten/data.js"></script>
-<script src="roulette.js"></script>
-<script type="module" src="wheel.js"></script>
+<script src="portal.js"></script>
 </body>
 </html>
