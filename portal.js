@@ -812,7 +812,7 @@
     if (!s) return viewNotFound();
     const i = D.songs.indexOf(s), newer = D.songs[i - 1], older = D.songs[i + 1];
     const st = s.ser && storyByK[s.ser];
-    const chars = D.chars.map((c, ci) => [c, ci]).filter(([c]) => c.so.includes(s.id));
+    const chars = D.chars.map((c, ci) => [c, ci]).filter(([c, ci]) => c.so.includes(s.id) || (s.ch || []).includes(ci));
     const vids = D.vpub.filter(v => v.so === s.id);
     return `<div class="wrap sd-wrap"><div class="sd">
       <div class="cover">${coverHTML(s, false)}</div>
@@ -822,7 +822,8 @@
         <h1>${esc(s.t)}</h1>
         <div class="meta"><span>公開 <b class="num">${fmtD(s.d)}</b></span>${s.ev.length ? `<span>イベント <b>${s.ev.map(e => '#' + esc(e)).join(' ')}</b></span>` : ''}${s.dur ? `<span>尺 <b class="num">${Math.floor(s.dur / 60)}:${String(s.dur % 60).padStart(2, '0')}</b></span>` : ''}</div>
         ${s.au ? `<div class="pline">${playBtn(s, true)}<span>30秒試聴を再生</span></div>` : '<p class="count-txt">この曲の試聴音源はまだありません。</p>'}
-        <div class="btns">${s.suno ? `<a class="pill-btn black" href="${s.suno}" target="_blank" rel="noopener">Sunoでフル再生 ↗</a>` : ''}${st ? `<a class="pill-btn outline-b" href="#story-${st.k}">ストーリー「${esc(st.t)}」→</a>` : ''}${vids.map(v => `<a class="pill-btn outline-b" href="${v.url}" target="_blank" rel="noopener">YouTubeで${esc(v.kind)} ↗</a>`).join('')}</div>
+        <div class="btns">${s.suno ? `<a class="pill-btn black" href="${s.suno}" target="_blank" rel="noopener">Sunoでフル再生 ↗</a>` : ''}${st ? `<a class="pill-btn outline-b" href="#story-${st.k}">ストーリー「${esc(st.t)}」→</a>` : ''}${vids.map(v => `<a class="pill-btn outline-b" href="${v.url}" target="_blank" rel="noopener">YouTubeで${esc(v.kind)} ↗</a>`).join('')}${(s.mv || []).filter(u => !vids.some(v => v.url === u)).map((u, k) => `<a class="pill-btn outline-b" href="${esc(u)}" target="_blank" rel="noopener">MV${k ? k + 1 : ''}を見る ↗</a>`).join('')}${s.full ? `<a class="pill-btn outline-b" href="${esc(s.full)}" target="_blank" rel="noopener">フル音源 ↗</a>` : ''}${(s.lk || []).map(([n, u]) => `<a class="pill-btn outline-b" href="${esc(u)}"${u[0] === '#' ? '' : ' target="_blank" rel="noopener"'}>${esc(n)}${u[0] === '#' ? ' →' : ' ↗'}</a>`).join('')}</div>
+        ${s.one ? `<p class="note" style="font-weight:700">${esc(s.one)}</p>` : ''}
         ${s.note ? `<p class="note">${esc(s.note)}</p>` : ''}
         ${chars.length ? `<h3 style="margin:24px 0 12px">関連キャラクター</h3><div class="cgrid">${chars.map(([c, ci]) => charCard(c, ci)).join('')}</div>` : ''}
         ${s.ly ? `<details class="ly" open><summary>歌詞を見る</summary><div class="lyrics">${esc(s.ly)}</div></details>` : ''}

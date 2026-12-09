@@ -1,0 +1,88 @@
+name: 🎵 曲を登録・更新
+description: 1曲ぶんの情報をHPにのせます。送ると数分でHPに反映されます（同じタイトルの曲があれば、書いた項目だけ上書き）。
+title: "曲: "
+labels: ["HP登録"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        書けるところだけでOK。空欄はそのまま（更新のときは、空欄の項目は今のまま残ります）。
+        画像やmp3は、下の欄にドラッグ（スマホは欄をタップ→添付）すると入ります。
+  - type: input
+    id: title
+    attributes:
+      label: タイトル
+    validations:
+      required: true
+  - type: input
+    id: yomi
+    attributes:
+      label: よみ（ひらがな）
+  - type: input
+    id: date
+    attributes:
+      label: 公開日
+      placeholder: "2026-12-09（空なら今日）"
+  - type: input
+    id: one
+    attributes:
+      label: 一言
+      placeholder: "1行のキャッチコピー"
+  - type: textarea
+    id: note
+    attributes:
+      label: 概要
+      description: 曲の紹介文
+  - type: textarea
+    id: cover
+    attributes:
+      label: ジャケット画像
+      description: 画像を1枚ここに添付（10MBまで）
+  - type: textarea
+    id: audio
+    attributes:
+      label: 音楽データ
+      description: mp3を添付（25MBまで）。長い曲は自動で30秒の試聴になります
+  - type: textarea
+    id: lyrics
+    attributes:
+      label: 歌詞
+  - type: input
+    id: suno
+    attributes:
+      label: SUNOリンク
+      placeholder: "https://suno.com/song/..."
+  - type: input
+    id: full
+    attributes:
+      label: フル音源リンク（Googleドライブなど）
+  - type: textarea
+    id: mv
+    attributes:
+      label: MVリンク
+      description: YouTubeなどのURL。1行に1つ
+  - type: input
+    id: chara
+    attributes:
+      label: キャラクター
+      description: 出てくるキャラの名前。複数なら 、 で区切る
+  - type: input
+    id: story
+    attributes:
+      label: ストーリー
+      description: ストーリーの名前（例 ねぇ、運命だったよね？）
+  - type: textarea
+    id: links
+    attributes:
+      label: その他リンク（コラムなど）
+      description: 1行に1つ「表示名 | URL」
+      placeholder: "制作コラム | https://note.com/..."
+  - type: input
+    id: tags
+    attributes:
+      label: タグ
+      description: 複数なら 、 で区切る（例 コミソン、バラード）
+  - type: input
+    id: event
+    attributes:
+      label: イベント

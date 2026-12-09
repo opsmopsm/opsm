@@ -1,0 +1,44 @@
+name: HPを作り直す
+
+# hpdata/ が書き変わったら、daijiten/（HPの中身）を自動で作り直す
+on:
+  push:
+    branches: [main]
+    paths: ['hpdata/**', 'tools/hpdata/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: hp-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 道具を入れる
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q pillow
+      - name: HPを作る
+        run: python tools/hpdata/build.py hpdata daijiten | tee "$RUNNER_TEMP/build.log"
+      - name: 確認してほしいこと
+        run: cat "$RUNNER_TEMP/build.log" >> "$GITHUB_STEP_SUMMARY"
+      - name: 保存して公開
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "hp-build-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add daijiten
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git commit -m "HPを自動で作り直し（hpdata の更新）"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true

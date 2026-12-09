@@ -1,0 +1,42 @@
+# ひとつ分ごとに --- で区切ります
+
+名前: Suno
+ハンドル: @opsm
+URL: https://suno.com/@opsm
+説明: 全曲はこちらでフル再生
+---
+名前: YouTube
+ハンドル: @OPSM_opsm
+URL: https://www.youtube.com/@OPSM_opsm
+説明: MV・ショート
+---
+名前: TikTok
+ハンドル: @opsm_opsm
+URL: https://www.tiktok.com/@opsm_opsm
+説明: ショート動画
+---
+名前: note
+ハンドル: opsm
+URL: https://note.com/opsm
+説明: 日記・制作メモ
+---
+名前: あいぴく
+ハンドル: Aipictors
+URL: https://www.aipictors.com/users/7218661c-88a6-f43e-5a90-08c52fb4da4d
+説明: AIイラスト・ルナの話
+---
+名前: ちちぷい
+ハンドル: chichi-pui
+URL: https://www.chichi-pui.com/
+説明: AI画像 200投稿以上
+---
+名前: ChordTab
+ハンドル: GitHub Pages
+URL: https://opsmopsm.github.io/chordtab/
+説明: 自作コード譜ツール
+---
+名前: 旧サイト
+ハンドル: OPSMのAI創作基地
+URL: https://opsmopsm.github.io/opsm/
+説明: β版サイト
+---
