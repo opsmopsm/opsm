@@ -14,9 +14,9 @@
 
   // ---------- 画像素材：全部の画像を1つの一覧に ----------
   const imgs = [], seen = new Set();
-  const addImg = (f, cap, group, w, h) => {
+  const addImg = (f, cap, group, w, h, full) => {
     if (!f || seen.has(f)) return;
-    seen.add(f); imgs.push({ f, cap: cap || '', g: group, w, h });
+    seen.add(f); imgs.push({ f, cap: cap || '', g: group, w, h, full: full || f });
   };
   (D.gallery || []).forEach(g => addImg(g.f, g.l, g.g, g.w, g.h));
   songs.forEach(s => addImg(s.cov, s.t, 'ジャケット'));
@@ -46,7 +46,7 @@
   let imgGroup = '';
   const hit = (text) => { const w = norm(q.value).trim().split(/\s+/).filter(Boolean); if (!w.length) return true; const t = norm(text); return w.every(x => t.includes(x)); };
   const empty = (msg) => `<p class="empty">${msg || 'みつかりませんでした。'}</p>`;
-  const thumb = (f, cap, cls) => f ? `<img class="${cls || 'th'}" loading="lazy" src="${esc(src(f))}" alt="${esc(cap)}" data-f="${esc(f)}" data-cap="${esc(cap)}">` : `<div class="${cls || 'th'} noimg">no image</div>`;
+  const thumb = (f, cap, cls, full) => f ? `<img class="${cls || 'th'}" loading="lazy" src="${esc(src(f))}" alt="${esc(cap)}" data-f="${esc(full || f)}" data-cap="${esc(cap)}">` : `<div class="${cls || 'th'} noimg">no image</div>`;
 
   // ---------- 各ページ ----------
   const V = {};
@@ -66,7 +66,7 @@
   const logList = (items) => items.length ? `<ol class="log">${items.map(e => `<li>${e.img ? thumb(e.img, e.t, 'lt') : '<span class="lt"></span>'}<div><time>${esc(e.d)}</time> <span class="cat">${esc(e.c)}</span><h3>${e.href ? `<a href="${esc(e.href)}"${/^https?:/.test(e.href) ? ' target="_blank" rel="noopener"' : ''}>${esc(e.t)}</a>` : esc(e.t)}</h3>${e.x ? `<p>${esc(e.x)}</p>` : ''}</div></li>`).join('')}</ol>` : empty();
   V.log = (part) => logList(log.filter(e => hit([e.d, e.c, e.t, e.x].join(' '))).slice(0, part ? 8 : 9999));
 
-  const imgGrid = (list) => list.length ? `<div class="grid">${list.map(i => `<figure>${thumb(i.f, i.cap)}<figcaption>${esc(i.cap)}</figcaption></figure>`).join('')}</div>` : empty();
+  const imgGrid = (list) => list.length ? `<div class="grid">${list.map(i => `<figure>${thumb(i.f, i.cap, 'th', i.full)}<figcaption>${esc(i.cap)}</figcaption></figure>`).join('')}</div>` : empty();
   V.img = (part) => {
     const groups = [...new Set(imgs.map(i => i.g))];
     const list = imgs.filter(i => (!imgGroup || part || i.g === imgGroup) && hit(i.cap + ' ' + i.g));
@@ -140,6 +140,19 @@
     const g = e.target.closest('[data-g]'); if (g) { imgGroup = g.dataset.g; render(); return; }
     const cp = e.target.closest('[data-copy]'); if (cp) navigator.clipboard.writeText(cp.dataset.copy).then(() => toast('コピーしました'), () => toast('コピーできませんでした'));
   });
+  // 別のサイト（R2）の画像は download 属性が効かないので、いったん読み込んでから保存する
+  $('lb-dl').addEventListener('click', async e => {
+    const url = new URL(src(cur.f), location.href);
+    if (url.origin === location.origin) return;
+    e.preventDefault();
+    try {
+      const b = await (await fetch(url, { mode: 'cors' })).blob();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(b); a.download = fileName(cur.f, cur.cap);
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    } catch (err) { window.open(url, '_blank'); }
+  });
   $('lb-close').onclick = () => (lb.hidden = true);
   lb.addEventListener('click', e => { if (e.target === lb) lb.hidden = true; });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.hidden = true; });
@@ -147,11 +160,32 @@
   $('lb-copy').onclick = async () => {
     try {
       // クリップボードはPNGしか受け付けないことが多いので、PNGに変換してからコピー
-      const png = new Promise((res, rej) => { const i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; c.getContext('2d').drawImage(i, 0, 0); c.toBlob(b => b ? res(b) : rej(), 'image/png'); }; i.onerror = rej; i.src = src(cur.f); });
+      const png = new Promise((res, rej) => { const i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; c.getContext('2d').drawImage(i, 0, 0); c.toBlob(b => b ? res(b) : rej(), 'image/png'); }; i.onerror = rej; i.crossOrigin = 'anonymous'; i.src = src(cur.f); });
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
       toast('画像をコピーしました（そのまま貼り付けできます）');
     } catch (err) { toast('このブラウザではコピーできません。「画像を保存」を使ってください'); }
   };
+
+  // ---------- R2 に入れた素材（db/media.json）を足す ----------
+  // hpdata/<コーナー>/<作品>/<ファイル> と同じ形で R2 に入っている。一覧用の小さい画像（t）があるものだけ並べる
+  const IMG_EXT = /\.(png|jpe?g|webp|gif|avif|jfif|bmp)$/i;
+  fetch('media.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(m => {
+    if (!m || !m.items) return;
+    const add = [];
+    m.items.forEach(it => {
+      if (!it.t || !IMG_EXT.test(it.k)) return;
+      const parts = it.k.split('/');            // hpdata / 02_素材 / 作品 / file
+      const corner = (parts[1] || '').replace(/^\d+_/, '').replace(/_[a-z]+$/, '');
+      const work = parts.length > 3 ? parts[2].replace(/^\d{6}_/, '') : '';
+      const name = parts[parts.length - 1].replace(/\.[^.]+$/, '');
+      const f = m.base + it.t;
+      if (seen.has(f)) return;
+      seen.add(f);
+      add.push({ f, full: m.base + it.k, cap: work ? `${work} / ${name}` : name, g: corner || '素材' });
+    });
+    imgs.unshift(...add);
+    render();
+  }).catch(() => {});
 
   render();
 })();
