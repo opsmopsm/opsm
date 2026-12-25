@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OPSM データベース</title>
+<link rel="stylesheet" href="db.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./">OPSM <b>DATABASE</b></a>
+  <input id="q" type="search" placeholder="さがす（曲名・キャラ・歌詞・タグ…）" autocomplete="off">
+  <a class="back" href="../">HPへ戻る</a>
+</header>
+<nav id="tabs"></nav>
+<main id="main"></main>
+<div id="lb" hidden>
+  <div class="lb-in">
+    <img id="lb-img" alt="">
+    <div class="lb-side">
+      <p id="lb-cap"></p>
+      <button id="lb-copy">画像をコピー</button>
+      <a id="lb-dl" download>画像を保存</a>
+      <button id="lb-url">URLをコピー</button>
+      <a id="lb-open" target="_blank" rel="noopener">別タブで開く</a>
+      <button id="lb-close">とじる</button>
+    </div>
+  </div>
+</div>
+<div id="toast" hidden></div>
+<footer class="foot">データ更新日 <span id="built"></span> ／ 中身は hpdata フォルダと投稿フォームから自動で作られます</footer>
+<script src="config.js"></script>
+<script src="../daijiten/data.js"></script>
+<script src="db.js"></script>
+</body>
+</html>
