@@ -84,7 +84,7 @@ jobs:
       - name: 結果
         if: always()
         run: |
-          { echo "### 受け取り口の結果"; echo '```'; cat "$RUNNER_TEMP/inbox.log" 2>/dev/null; cat "$RUNNER_TEMP/build.log" 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          { echo "### 受け取り口の結果"; echo '```'; cat "$RUNNER_TEMP/inbox.log" 2>/dev/null || true; cat "$RUNNER_TEMP/build.log" 2>/dev/null || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: 受け取り用ブランチを消す
         if: success() && github.event_name == 'push'
         run: gh api -X DELETE "repos/${{ github.repository }}/git/refs/heads/${{ github.ref_name }}" || true
