@@ -21,7 +21,7 @@ concurrency:
 env:
   R2_BUCKET: opsm-media
   R2_PUBLIC_URL: https://pub-303535192a4d4b49b0307252853dfe8b.r2.dev
-  R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+  R2_ACCOUNT_ID: e3fc1b6ce9d6be5a1a9169cc041c020b   # アカウントIDは秘密ではないので直接書く
   AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
   AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
   AWS_DEFAULT_REGION: auto
@@ -34,8 +34,8 @@ jobs:
     steps:
       - name: 鍵が登録されているか確認
         run: |
-          if [ -z "$R2_ACCOUNT_ID" ] || [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ]; then
-            echo "::error::R2 の鍵（R2_ACCOUNT_ID / R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY）が Secrets に登録されていません"; exit 1
+          if [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ]; then
+            echo "::error::R2 の鍵（R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY）が Secrets に登録されていません"; exit 1
           fi
       - name: main を取ってくる
         uses: actions/checkout@v4
