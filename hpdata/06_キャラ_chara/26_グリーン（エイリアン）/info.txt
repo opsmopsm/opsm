@@ -4,6 +4,8 @@
 画像: 09665108a7.webp
 色: #3ddc84
 ストーリー: alien
+グループ: エイリアンガールズ
+三面図: human_sheet01.webp、human_sheet02.webp、human_sheet03.webp、human_sheet04.webp、human_sheet05.webp
 
 【紹介】
 無関心で、いつもぼーっとしている。165cm。

@@ -4,6 +4,8 @@
 画像: dd52fea57c.webp
 色: #ff8c1a
 ストーリー: potechi
+グループ: ロデオフィックス
+三面図: sheet_sheet01.webp、sheet_sheet02.webp
 
 【紹介】
 主人公オレンジちゃん。オレンジのツインテールで笑顔はじけるドラマー。物語の発端。

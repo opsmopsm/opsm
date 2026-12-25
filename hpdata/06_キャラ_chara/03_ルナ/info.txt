@@ -4,6 +4,8 @@
 画像: bdf99d8541.webp
 色: #8f7cff
 ストーリー: luna
+三面図: sheet_sheet02.webp、sheet_sheet03.webp、sheet_sheet08.webp
+画像たち: img_sheet01.webp、img_sheet04.webp、img_sheet06.webp、img_sheet07.webp
 
 【紹介】
 右腕を戦争で失った少女。Akumaの右腕の、人類でただ一人の適合者。装着すると水色の瞳が薄紫に染まる。

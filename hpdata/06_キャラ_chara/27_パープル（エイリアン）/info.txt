@@ -4,6 +4,9 @@
 画像: e841d235a7.webp
 色: #a678ff
 ストーリー: alien
+グループ: エイリアンガールズ
+三面図: human_sheet01.webp、human_sheet02.webp、human_sheet03.webp、human_sheet04.webp、human_sheet05.webp
+画像たち: other_purple_idol_sheet.webp
 
 【紹介】
 甘えん坊の妹系。紫の髪、白い肌、黄緑の瞳。158cm前後。

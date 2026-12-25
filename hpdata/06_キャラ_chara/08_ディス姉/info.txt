@@ -4,6 +4,8 @@
 画像: 0b18c871fc.webp
 色: #e84393
 ストーリー: 
+三面図: sheet_sheet02.webp、sheet_sheet03.webp
+画像たち: img_sheet05.webp、img_sheet06.webp、img_sheet07.webp、img_sheet08.webp、img_sheet09.webp
 
 【紹介】
 テキーラを何杯飲んでも顔色一つ変わらない酒豪。昔行ったコンカフェバーの店員さんがモチーフ。
