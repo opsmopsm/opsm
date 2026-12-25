@@ -78,7 +78,7 @@
   const songRow = (s, extra) => `<article class="row">${thumb(s.cov, s.t, 'st')}<div><h3><a href="#song/${esc(s.id)}">${esc(s.t)}</a></h3><p class="meta">${esc(s.d)}${(s.tags || []).map(t => ` <span class="tag">#${esc(t)}</span>`).join('')}</p>${extra || ''}</div></article>`;
   V.song = (part) => { const l = songs.filter(s => hit([s.t, s.y, s.note, s.ly, (s.tags || []).join(' '), s.d].join(' '))); return l.length ? l.slice(0, part ? 8 : 9999).map(s => songRow(s, s.note ? `<p>${esc(s.note)}</p>` : '')).join('') : empty(); };
   V.lyrics = () => { const l = songs.filter(s => s.ly && hit(s.t + ' ' + s.ly)); return (l.length ? l.map(s => songRow(s, `<details><summary>歌詞をひらく</summary><pre class="ly">${esc(s.ly)}</pre><button class="cp" data-copy="${esc(s.ly)}">歌詞をコピー</button></details>`)).join('') : empty()) + `<p class="hint">歌詞は曲の「歌詞.txt」か投稿フォームの歌詞欄に入れると、ここに増えていきます。</p>`; };
-  V.omoi = () => { const l = songs.filter(s => s.note && hit(s.t + ' ' + s.note)); return l.length ? l.map(s => songRow(s, `<blockquote>${esc(s.note)}</blockquote>`)).join('') : empty(); };
+  V.omoi = () => { const l = songs.filter(s => (s.omoi || s.note) && hit(s.t + ' ' + (s.omoi || '') + ' ' + (s.note || ''))); return l.length ? l.map(s => songRow(s, `<blockquote>${esc(s.omoi || s.note)}</blockquote>`)).join('') : empty(); };
   V.cover = () => `<div class="soon"><h2>カバー用歌詞</h2><p>ここは準備中です。カバー用の歌詞は、公開してよいか（自分だけ見られるほうがよいか）を決めてから入れます。</p></div>`;
 
   V.chara = (part) => { const l = (D.chars || []).filter(c => hit([c.n, c.y, c.w, c.d].join(' '))); return l.length ? `<div class="cards">${l.slice(0, part ? 6 : 999).map(c => `<article class="card" style="--c:${esc(c.c || '#888')}">${thumb(c.img, c.n, 'ci')}<h3>${esc(c.n)}</h3><p class="meta">${esc(c.w)}</p><p>${esc(c.d)}</p><div>${c.st ? `<a class="chip" href="#story/${esc(c.st)}">📖 ストーリー</a>` : ''}${songLinks(c.so)}</div></article>`).join('')}</div>` : empty(); };
@@ -100,7 +100,8 @@
     const vids = (D.vpub || []).filter(v => v.so === id);
     return `<article class="detail">${thumb(s.cov, s.t, 'big')}<div><h2>${esc(s.t)}</h2><p class="meta">${esc(s.y)} ／ ${esc(s.d)}</p>
       ${s.au ? `<audio controls preload="none" src="${esc(src(s.au))}"></audio>` : ''}
-      ${s.note ? `<h3>曲への想い・メモ</h3><blockquote>${esc(s.note)}</blockquote>` : ''}
+      ${s.omoi ? `<h3>曲への想い</h3><blockquote>${esc(s.omoi)}</blockquote>` : ''}
+      ${s.note ? `<h3>紹介</h3><blockquote>${esc(s.note)}</blockquote>` : ''}
       <div class="links">${s.suno ? `<a class="chip" target="_blank" rel="noopener" href="${esc(s.suno)}">Suno</a>` : ''}${vids.map(v => `<a class="chip" target="_blank" rel="noopener" href="${esc(v.url)}">▶ ${esc(v.kind || '動画')}</a>`).join('')}${chars.map(c => `<a class="chip" href="#chara">👤 ${esc(c.n)}</a>`).join('')}${s.ser ? `<a class="chip" href="#story/${esc(s.ser)}">📖 ストーリー</a>` : ''}<a class="chip" href="${SONG_PAGE(esc(s.id))}">大辞典のページ</a></div>
       ${s.ly ? `<h3>歌詞</h3><pre class="ly">${esc(s.ly)}</pre><button class="cp" data-copy="${esc(s.ly)}">歌詞をコピー</button>` : ''}</div></article>`;
   };

@@ -375,6 +375,8 @@ def build(root, out):
             x['ser'] = e.get('ストーリー')
         if e.get('一言'):
             x['one'] = e.get('一言')
+        if e.get('想い'):
+            x['omoi'] = e.get('想い')
         mv = [u for u in e.lines('MV') if u.startswith('http')]
         if mv:
             x['mv'] = mv
