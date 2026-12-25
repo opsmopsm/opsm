@@ -70,3 +70,8 @@ details summary{cursor:pointer;color:var(--acc2);font-size:14px}
   .lb-side button,.lb-side a{flex:1 1 40%}
   .back{display:none}
 }
+.grp{margin-bottom:12px}
+button.chip{font:inherit;cursor:pointer}
+.chip.on{background:var(--ink,#222);color:#fff}
+.sheet{display:grid;gap:10px}
+.sh{width:100%;border-radius:10px;background:#fff;cursor:zoom-in}
