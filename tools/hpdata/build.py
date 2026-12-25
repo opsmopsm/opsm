@@ -375,6 +375,8 @@ def build(root, out):
             x['ser'] = e.get('ストーリー')
         if e.get('一言'):
             x['one'] = e.get('一言')
+        if e.get('想い'):
+            x['omoi'] = e.get('想い')
         mv = [u for u in e.lines('MV') if u.startswith('http')]
         if mv:
             x['mv'] = mv
@@ -513,6 +515,16 @@ def build(root, out):
                       'st': story_ref(e.get('ストーリー')),
                       'so': [x for x in (song_ref(v) for v in e.lines('関連曲')) if x],
                       'c': none_if_blank(e.get('色'))})
+        x = chars[-1]
+        # ここから下は書いたときだけ入る項目
+        if e.get('グループ'):
+            x['grp'] = e.get('グループ')  # 例: ペルソナ、エイリアンガールズ
+        sheet = [p for p in (media.put(v, cd, 'g') for v in e.lines('三面図')) if p]
+        if sheet:
+            x['sheet'] = sheet  # キャラクターシート（三面図）
+        gal = [p for p in (media.put(v, cd, 'g') for v in e.lines('画像たち')) if p]
+        if gal:
+            x['gal'] = gal
     D['chars'] = chars
     for s in songs:
         if 'ch' in s:

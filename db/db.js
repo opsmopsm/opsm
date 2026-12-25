@@ -20,7 +20,7 @@
   };
   (D.gallery || []).forEach(g => addImg(g.f, g.l, g.g, g.w, g.h));
   songs.forEach(s => addImg(s.cov, s.t, 'ジャケット'));
-  (D.chars || []).forEach(c => addImg(c.img, c.n, 'キャラクター'));
+  (D.chars || []).forEach(c => { addImg(c.img, c.n, 'キャラクター'); (c.sheet || []).forEach(f => addImg(f, c.n + '（三面図）', 'キャラシート')); (c.gal || []).forEach(f => addImg(f, c.n, 'キャラクター')); });
   (D.stories || []).forEach(s => { addImg(s.hero, s.t, 'ストーリー'); addImg(s.img2, s.t, 'ストーリー'); });
   (D.vpub || []).concat(D.vwip || []).forEach(v => addImg(v.img, v.t, '動画'));
   (D.activity || []).forEach(a => addImg(a.img, a.t, '活動'));
@@ -78,10 +78,18 @@
   const songRow = (s, extra) => `<article class="row">${thumb(s.cov, s.t, 'st')}<div><h3><a href="#song/${esc(s.id)}">${esc(s.t)}</a></h3><p class="meta">${esc(s.d)}${(s.tags || []).map(t => ` <span class="tag">#${esc(t)}</span>`).join('')}</p>${extra || ''}</div></article>`;
   V.song = (part) => { const l = songs.filter(s => hit([s.t, s.y, s.note, s.ly, (s.tags || []).join(' '), s.d].join(' '))); return l.length ? l.slice(0, part ? 8 : 9999).map(s => songRow(s, s.note ? `<p>${esc(s.note)}</p>` : '')).join('') : empty(); };
   V.lyrics = () => { const l = songs.filter(s => s.ly && hit(s.t + ' ' + s.ly)); return (l.length ? l.map(s => songRow(s, `<details><summary>歌詞をひらく</summary><pre class="ly">${esc(s.ly)}</pre><button class="cp" data-copy="${esc(s.ly)}">歌詞をコピー</button></details>`)).join('') : empty()) + `<p class="hint">歌詞は曲の「歌詞.txt」か投稿フォームの歌詞欄に入れると、ここに増えていきます。</p>`; };
-  V.omoi = () => { const l = songs.filter(s => s.note && hit(s.t + ' ' + s.note)); return l.length ? l.map(s => songRow(s, `<blockquote>${esc(s.note)}</blockquote>`)).join('') : empty(); };
+  V.omoi = () => { const l = songs.filter(s => (s.omoi || s.note) && hit(s.t + ' ' + (s.omoi || '') + ' ' + (s.note || ''))); return l.length ? l.map(s => songRow(s, `<blockquote>${esc(s.omoi || s.note)}</blockquote>`)).join('') : empty(); };
   V.cover = () => `<div class="soon"><h2>カバー用歌詞</h2><p>ここは準備中です。カバー用の歌詞は、公開してよいか（自分だけ見られるほうがよいか）を決めてから入れます。</p></div>`;
 
-  V.chara = (part) => { const l = (D.chars || []).filter(c => hit([c.n, c.y, c.w, c.d].join(' '))); return l.length ? `<div class="cards">${l.slice(0, part ? 6 : 999).map(c => `<article class="card" style="--c:${esc(c.c || '#888')}">${thumb(c.img, c.n, 'ci')}<h3>${esc(c.n)}</h3><p class="meta">${esc(c.w)}</p><p>${esc(c.d)}</p><div>${c.st ? `<a class="chip" href="#story/${esc(c.st)}">📖 ストーリー</a>` : ''}${songLinks(c.so)}</div></article>`).join('')}</div>` : empty(); };
+  const charaCard = (c) => { const i = D.chars.indexOf(c); return `<article class="card" style="--c:${esc(c.c || '#888')}">${thumb(c.img, c.n, 'ci')}<h3><a href="#chara/${i}">${esc(c.n)}</a></h3><p class="meta">${esc(c.w)}${c.grp && c.grp !== c.w ? ' ／ ' + esc(c.grp) : ''}${c.sheet ? ' ／ 三面図あり' : ''}</p><p>${esc(c.d)}</p><div>${c.st ? `<a class="chip" href="#story/${esc(c.st)}">📖 ストーリー</a>` : ''}${songLinks(c.so)}</div></article>`; };
+  let charaGrp = '';
+  V.chara = (part) => {
+    const all = D.chars || [];
+    const grps = [...new Set(all.map(c => c.grp).filter(Boolean))];
+    const l = all.filter(c => (part || !charaGrp || c.grp === charaGrp) && hit([c.n, c.y, c.w, c.d, c.grp].join(' ')));
+    const chips = !part && grps.length ? `<div class="links grp">${['', ...grps].map(g => `<button class="chip${g === charaGrp ? ' on' : ''}" data-grp="${esc(g)}">${g ? esc(g) : 'ぜんぶ'}</button>`).join('')}</div>` : '';
+    return chips + (l.length ? `<div class="cards">${l.slice(0, part ? 6 : 999).map(charaCard).join('')}</div>` : empty());
+  };
   V.story = (part) => { const l = (D.stories || []).filter(s => hit([s.t, s.en, s.genre, s.lead, (s.body || []).join(' '), (s.chars || []).join(' ')].join(' '))); return l.length ? `<div class="cards">${l.slice(0, part ? 6 : 99).map(s => `<article class="card">${thumb(s.hero, s.t, 'ci')}<h3><a href="#story/${esc(s.k)}">${esc(s.t)}</a></h3><p class="meta">${esc(s.genre)} ${esc(s.since)}</p><p>${esc(s.lead)}</p></article>`).join('')}</div>` : empty(); };
   V.proj = (part) => { const l = (D.proj || []).filter(p => hit(p.t + ' ' + p.k + ' ' + p.d)); return l.length ? `<div class="list">${l.slice(0, part ? 6 : 99).map(p => `<article class="item"><span class="cat">${esc(p.k)}</span><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p></article>`).join('')}</div>` : empty(); };
   V.concept = (part) => {
@@ -100,23 +108,33 @@
     const vids = (D.vpub || []).filter(v => v.so === id);
     return `<article class="detail">${thumb(s.cov, s.t, 'big')}<div><h2>${esc(s.t)}</h2><p class="meta">${esc(s.y)} ／ ${esc(s.d)}</p>
       ${s.au ? `<audio controls preload="none" src="${esc(src(s.au))}"></audio>` : ''}
-      ${s.note ? `<h3>曲への想い・メモ</h3><blockquote>${esc(s.note)}</blockquote>` : ''}
-      <div class="links">${s.suno ? `<a class="chip" target="_blank" rel="noopener" href="${esc(s.suno)}">Suno</a>` : ''}${vids.map(v => `<a class="chip" target="_blank" rel="noopener" href="${esc(v.url)}">▶ ${esc(v.kind || '動画')}</a>`).join('')}${chars.map(c => `<a class="chip" href="#chara">👤 ${esc(c.n)}</a>`).join('')}${s.ser ? `<a class="chip" href="#story/${esc(s.ser)}">📖 ストーリー</a>` : ''}<a class="chip" href="${SONG_PAGE(esc(s.id))}">大辞典のページ</a></div>
+      ${s.omoi ? `<h3>曲への想い</h3><blockquote>${esc(s.omoi)}</blockquote>` : ''}
+      ${s.note ? `<h3>紹介</h3><blockquote>${esc(s.note)}</blockquote>` : ''}
+      <div class="links">${s.suno ? `<a class="chip" target="_blank" rel="noopener" href="${esc(s.suno)}">Suno</a>` : ''}${vids.map(v => `<a class="chip" target="_blank" rel="noopener" href="${esc(v.url)}">▶ ${esc(v.kind || '動画')}</a>`).join('')}${chars.map(c => `<a class="chip" href="#chara/${D.chars.indexOf(c)}">👤 ${esc(c.n)}</a>`).join('')}${s.ser ? `<a class="chip" href="#story/${esc(s.ser)}">📖 ストーリー</a>` : ''}<a class="chip" href="${SONG_PAGE(esc(s.id))}">大辞典のページ</a></div>
       ${s.ly ? `<h3>歌詞</h3><pre class="ly">${esc(s.ly)}</pre><button class="cp" data-copy="${esc(s.ly)}">歌詞をコピー</button>` : ''}</div></article>`;
+  };
+  V['chara/'] = (i) => {
+    const c = (D.chars || [])[+i]; if (!c) return empty('そのキャラはみつかりませんでした。');
+    const st = c.st && (D.stories || []).find(x => x.k === c.st);
+    return `<article class="detail chara" style="--c:${esc(c.c || '#888')}">${thumb(c.img, c.n, 'big')}<div><h2>${esc(c.n)}</h2><p class="meta">${esc(c.y)}${c.w ? ' ／ ' + esc(c.w) : ''}${c.grp && c.grp !== c.w ? ' ／ ' + esc(c.grp) : ''}</p>
+      ${c.d ? `<p>${esc(c.d)}</p>` : ''}
+      <div class="links">${st ? `<a class="chip" href="#story/${esc(st.k)}">📖 ${esc(st.t)}</a>` : ''}${songLinks(c.so)}</div>
+      <h3>キャラクターシート（三面図）</h3>${(c.sheet || []).length ? `<div class="sheet">${c.sheet.map(f => thumb(f, c.n + '（三面図）', 'sh')).join('')}</div>` : '<p class="meta">まだありません</p>'}
+      ${(c.gal || []).length ? `<h3>そのほかの画像</h3>${imgGrid(c.gal.map(f => ({ f, cap: c.n })))}` : ''}</div></article>`;
   };
   V['story/'] = (k) => {
     const s = (D.stories || []).find(x => x.k === k); if (!s) return empty();
     const chars = (D.chars || []).filter(c => c.st === k);
     return `<article class="detail story">${thumb(s.hero, s.t, 'big')}<div><h2>${esc(s.t)}</h2><p class="meta">${esc(s.en)} ／ ${esc(s.genre)} ${esc(s.since)}</p><p class="lead">${esc(s.lead)}</p>${(s.body || []).map(p => `<p>${esc(p)}</p>`).join('')}
       ${(s.world || []).length ? `<h3>世界観</h3>` + s.world.map(w => `<p><b>${esc(w[0])}</b>：${esc(w[1])}</p>`).join('') : ''}
-      ${chars.length ? `<h3>キャラクター</h3><div class="links">${chars.map(c => `<span class="chip">👤 ${esc(c.n)}</span>`).join('')}</div>` : ''}
+      ${chars.length ? `<h3>キャラクター</h3><div class="links">${chars.map(c => `<a class="chip" href="#chara/${D.chars.indexOf(c)}">👤 ${esc(c.n)}</a>`).join('')}</div>` : ''}
       <div class="links">${songLinks(s.so)}<a class="chip" href="${STORY_PAGE(esc(s.k))}">大辞典のページ</a></div>
       <h3>画像</h3>${imgGrid(imgs.filter(i => i.g === s.t || i.cap === s.t || chars.some(c => c.img === i.f)))}</div></article>`;
   };
 
   function render() {
     const h = decodeURIComponent((location.hash || '#home').slice(1));
-    const m = h.match(/^(song|story)\/(.+)$/);
+    const m = h.match(/^(song|story|chara)\/(.+)$/);
     const k = m ? m[1] + '/' : (V[h] ? h : 'home');
     document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.k === (m ? m[1] : k)));
     main.innerHTML = m ? V[k](m[2]) : V[k]();
@@ -130,6 +148,8 @@
   const absUrl = f => new URL(src(f), location.href).href;
   const fileName = (f, cap) => ((cap || 'opsm').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40) || 'opsm') + '.' + (f.split('.').pop() || 'webp');
   main.addEventListener('click', e => {
+    const gb = e.target.closest('button[data-grp]');
+    if (gb) { charaGrp = gb.dataset.grp; render(); return; }
     const im = e.target.closest('img[data-f]');
     if (im) {
       cur = { f: im.dataset.f, cap: im.dataset.cap };
